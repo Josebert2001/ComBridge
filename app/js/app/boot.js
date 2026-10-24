@@ -3,6 +3,7 @@
 import { initRouter } from './router.js';
 import { initSettings } from './settings.js';
 import { setStatus } from './ui.js';
+import { META_URL } from '../sign/recogniser.js';
 
 const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js';
 let pending = null;
@@ -35,7 +36,7 @@ function loadApp() {
 function initAbout() {
   const v = document.getElementById('aboutVersion');
   if (!v) return;
-  fetch('combridge_v3_meta.json')
+  fetch(META_URL)
     .then(r => (r.ok ? r.json() : null))
     .then(m => {
       if (!m) return;
