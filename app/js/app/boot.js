@@ -2,7 +2,7 @@
 // js/main.js (integration wiring, owned by the integrator) loads only after the user picks Use or Teach.
 import { initRouter } from './router.js';
 import { initSettings } from './settings.js';
-import { setStatus } from './ui.js';
+import { setStatus, initOffline } from './ui.js';
 import { META_URL } from '../sign/recogniser.js';
 
 const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js';
@@ -51,4 +51,5 @@ function initAbout() {
 
 initRouter({ loadApp });
 initSettings();
+initOffline();
 initAbout();

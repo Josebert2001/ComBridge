@@ -93,12 +93,13 @@ await t('css: accessibility baseline - visible focus, reduced motion, 48px targe
 await t('css: router view wiring and responsive breakpoints exist', () => {
   const c = css();
   for (const r of ['landing', 'contribute', 'about', 'settings', 'use', 'teach']) assert.ok(c.includes(`body[data-route="${r}"]`), 'route hook for ' + r);
-  assert.ok(c.includes('@media (max-width:719px)'), 'phone layout');
+  assert.ok(c.includes('@media (min-width:720px)'), 'mobile-first: base styles are the phone layout, wider screens opt in');
   assert.ok(c.includes('html[data-tsize="l"]'), 'text-size token hook');
 });
 
 await t('index.html: every element main.js wires exists, so a lazy load cannot crash it', () => {
-  const required = ['status', 'statusText', 'app', 'tabUse', 'tabTeach', 'video', 'overlay', 'pPose', 'pL', 'pR', 'pLive', 'count', 'rec', 'signBtn', 'auto', 'vocab', 'dur', 'micBtn', 'tts', 'teachWord', 'wordlist', 'teachBtn', 'teachInfo', 'word', 'conf', 'alts', 'sentence', 'buildBtn', 'clearBtn', 'built', 'msgs', 'empty', 'taught', 'exportBtn', 'importFile', 'wipeBtn'];
+  const required = ['status', 'statusText', 'app', 'tabUse', 'tabTeach', 'video', 'overlay', 'pPose', 'pL', 'pR', 'pLive', 'count', 'rec', 'signBtn', 'auto', 'vocab', 'dur', 'micBtn', 'tts', 'teachWord', 'wordlist', 'teachBtn', 'teachInfo', 'word', 'conf', 'alts', 'sentence', 'buildBtn', 'clearBtn', 'built', 'msgs', 'empty', 'taught', 'exportBtn', 'importFile', 'wipeBtn',
+    'modeGroup', 'modeNote', 'stageState', 'stageMsg', 'loadBar', 'retryBtn', 'phase', 'captions', 'interim', 'micLbl', 'moreBtn', 'sheet', 'showBtn', 'present', 'presentText', 'sizeDown', 'sizeUp', 'resultCard', 'resultTag', 'meter', 'altsLabel', 'teachDots', 'offline', 'toast'];
   const h = html();
   for (const id of required) assert.ok(h.includes(`id="${id}"`), 'missing id: ' + id);
 });
