@@ -3,74 +3,189 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ComBridge</title>
-<meta name="description" content="ComBridge: Nigerian Sign Language to text and speech, in the browser.">
+<meta name="color-scheme" content="dark light">
+<title>ComBridge — Bridging Communication Gaps</title>
+<meta name="description" content="ComBridge: Nigerian Sign Language to text and speech, and speech to text, in the browser. Your camera never leaves your device.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<script>try{var t=localStorage.getItem("combridge_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<header>
-  <div><div class="brand">Com<span>Bridge</span></div><div class="tag">Nigerian Sign Language ⇄ text &amp; speech</div></div>
-  <div class="tabs"><button id="tabUse" class="on">Use</button><button id="tabTeach">Teach</button></div>
-  <div id="status"><i></i><span id="statusText">Loading…</span></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <div><div class="brand">Com<span>Bridge</span></div><p class="tag">Nigerian Sign Language ⇄ text &amp; speech</p></div>
+  <nav id="mainNav" aria-label="Main">
+    <button id="tabUse" class="tab" type="button">Use</button>
+    <button id="tabTeach" class="tab" type="button">Teach</button>
+    <a class="tab" href="#/contribute">Contribute</a>
+    <a class="tab" href="#/about">About</a>
+    <a class="tab" href="#/settings">Settings</a>
+  </nav>
+  <div id="status" role="status"><i aria-hidden="true"></i><span id="statusText">Choose a path to begin</span></div>
 </header>
-<main id="app">
-  <section class="card">
-    <div class="stage">
-      <video id="video" playsinline muted></video>
-      <canvas id="overlay" class="overlay"></canvas>
-      <div class="hud"><span id="pPose" class="pill off">Body</span><span id="pL" class="pill off">Left hand</span><span id="pR" class="pill off">Right hand</span><span id="pLive" class="pill" style="display:none">● signing</span></div>
-      <div id="count"></div><div id="rec"></div>
-    </div>
-    <div class="controls use">
-      <button id="signBtn" class="primary" disabled>✋ Sign</button>
-      <label class="chk"><input type="checkbox" id="auto"> Continuous</label>
-      <select id="vocab" title="Which words to recognise"><option value="core">Health words (20)</option><option value="all">All NSL words (212)</option><option value="taught">Only taught words</option></select>
-      <select id="dur" title="Recording length"><option value="1500">1.5 s</option><option value="2000" selected>2 s</option><option value="2500">2.5 s</option></select>
-      <button id="micBtn" class="ghost">🎤 Speak</button>
-      <label class="chk"><input type="checkbox" id="tts" checked> Read aloud</label>
-    </div>
-    <div class="controls teach">
-      <input type="text" id="teachWord" list="wordlist" placeholder="Word to teach, e.g. water" style="min-width:200px">
-      <datalist id="wordlist"></datalist>
-      <button id="teachBtn" class="primary" disabled>⏺ Record 5 examples</button>
-      <span class="hint" id="teachInfo"></span>
-    </div>
-    <div class="tips use">Stand an arm's length back with head, shoulders and both hands in view. <b>Sign</b> records one word after a countdown. <b>Continuous</b> watches all the time: raise your hands to sign, lower them between words.</div>
-    <div class="tips teach">Teach the app how <i>you</i> sign. Type a word, press record, and sign it 5 times (a countdown runs before each one). Signs you teach are recognised first and work much better than the built-in model. More people teaching the same word makes it more reliable.</div>
-  </section>
-  <section class="right">
-    <div class="card pad use">
-      <h3>Recognised sign</h3>
-      <div id="word">—</div>
-      <div id="conf">Press Sign to start</div>
-      <div class="alts" id="alts"></div>
-    </div>
-    <div class="card pad use">
-      <h3>Sentence</h3>
-      <div id="sentence"><span class="hint">Recognised words collect here. Click a word to remove it.</span></div>
-      <div class="row"><button id="buildBtn" class="ghost">✨ Make sentence</button><button id="clearBtn" class="ghost">Clear</button></div>
-      <div id="built"></div>
-    </div>
-    <div class="card pad use" style="flex:1">
-      <h3>Conversation</h3>
-      <div id="msgs"><div class="empty" id="empty">Signs and speech will appear here.</div></div>
-    </div>
-    <div class="card pad teach" style="flex-direction:column">
-      <h3>Taught signs</h3>
-      <div class="chips" id="taught"></div>
-      <div class="row" style="margin-top:12px">
-        <button id="exportBtn" class="ghost">⬇ Export</button>
-        <label class="ghost" style="padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:600">⬆ Import<input type="file" id="importFile" accept=".json" hidden></label>
-        <button id="wipeBtn" class="ghost">Delete all</button>
+<main id="main">
+  <section class="view" id="view-landing">
+    <div class="hero">
+      <img class="logo" src="assets/logo.jpg" alt="ComBridge logo: Bridging Communication Gaps" width="620" height="620">
+      <h1 class="promise">Bridging Communication Gaps</h1>
+      <p class="lead">ComBridge turns Nigerian Sign Language into text and speech, and speech into text — in one browser app that keeps your camera and voice on your device.</p>
+      <p class="cta"><a class="btn primary" href="#/use">Start</a></p>
+      <div class="notice">
+        <b aria-hidden="true"></b>
+        <p><strong>Before you start:</strong> nothing is requested yet. The camera and microphone are only turned on after you press Start and your browser asks permission. Video frames never leave your device; only anonymous hand-and-body points are processed on it. <a href="#/about">How it works</a></p>
       </div>
-      <div class="hint" style="margin-top:8px">Export to share your team's examples; Import adds them on another device.</div>
+      <ul class="trust">
+        <li><b>Private</b> Your video never leaves your device. Only hand-and-body points are processed, on the device itself.</li>
+        <li><b>Free, no account</b> Nothing to sign up for. Signs you teach stay yours unless you choose to export them.</li>
+        <li><b>Installable</b> Works as an installed app from the browser menu, so your tools survive a bad connection.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="view" id="app" aria-label="Sign and voice converter">
+    <section class="card stagecard">
+      <div class="stage">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay" class="overlay"></canvas>
+        <div class="hud"><span id="pPose" class="pill off">Body</span><span id="pL" class="pill off">Left hand</span><span id="pR" class="pill off">Right hand</span><span id="pLive" class="pill live" style="display:none">● signing</span></div>
+        <div id="count" aria-hidden="true"></div><div id="rec"></div>
+      </div>
+      <div class="controls use">
+        <button id="signBtn" class="btn primary" disabled>Sign</button>
+        <label class="chk"><input type="checkbox" id="auto"> Continuous</label>
+        <select id="vocab" title="Which words to recognise"><option value="core">Health words (20)</option><option value="all">All NSL words (212)</option><option value="taught">Only taught words</option></select>
+        <select id="dur" title="Recording length"><option value="1500">1.5 s</option><option value="2000" selected>2 s</option><option value="2500">2.5 s</option></select>
+        <button id="micBtn" class="btn ghost">Speak</button>
+        <label class="chk"><input type="checkbox" id="tts" checked> Read aloud</label>
+      </div>
+      <div class="controls teach">
+        <input type="text" id="teachWord" list="wordlist" placeholder="Word to teach, e.g. water" aria-label="Word to teach">
+        <datalist id="wordlist"></datalist>
+        <button id="teachBtn" class="btn primary" disabled>Record 5 examples</button>
+        <span class="hint" id="teachInfo" role="status"></span>
+      </div>
+      <p class="tips use">Stand an arm's length back with head, shoulders and both hands in view. <b>Sign</b> records one word after a countdown. <b>Continuous</b> watches all the time: raise your hands to sign, lower them between words.</p>
+      <p class="tips teach">Teach the app how <i>you</i> sign. Type a word, press record, and sign it 5 times (a countdown runs before each one). Signs you teach are recognised first and work much better than the built-in model. More people teaching the same word makes it more reliable.</p>
+    </section>
+    <section class="side">
+      <div class="card pad" aria-live="polite">
+        <h3>Recognised sign</h3>
+        <div id="word">—</div>
+        <div id="conf">Press Start, allow the camera, then press Sign to begin</div>
+        <div class="alts" id="alts"></div>
+      </div>
+      <div class="card pad">
+        <h3>Sentence</h3>
+        <div id="sentence"><span class="hint">Recognised words collect here. Click a word to remove it.</span></div>
+        <div class="row"><button id="buildBtn" class="btn ghost">Make sentence</button><button id="clearBtn" class="btn ghost">Clear</button></div>
+        <div id="built"></div>
+      </div>
+      <div class="card pad grow">
+        <h3>Conversation</h3>
+        <div id="msgs" aria-live="polite"><div class="empty" id="empty">Signs and speech will appear here.</div></div>
+      </div>
+      <div class="card pad teach">
+        <h3>Taught signs</h3>
+        <div class="chips" id="taught"></div>
+        <div class="row trow">
+          <button id="exportBtn" class="btn ghost">Export</button>
+          <label class="btn ghost btn-file">Import<input type="file" id="importFile" accept=".json"></label>
+          <button id="wipeBtn" class="btn ghost">Delete all</button>
+        </div>
+        <p class="hint" style="margin-top:.5rem">Export to share your team's examples; Import adds them on another device.</p>
+      </div>
+    </section>
+  </section>
+
+  <section class="view" id="view-contribute">
+    <div class="doc">
+      <h2>Teach &amp; Contribute</h2>
+      <div class="card pad">
+        <h3>Why it matters</h3>
+        <p>The model knows 212 NSL words, but almost all of them from a single recording each, and accuracy with real Nigerian signers has never been measured. A multi-signer NSL dataset is the way to fix that — and it starts with people like you teaching and recording signs.</p>
+      </div>
+      <div class="card pad">
+        <h3>What gets recorded</h3>
+        <ul>
+          <li>Hand-and-body points only — never video, never audio.</li>
+          <li>Kept in this browser and in files you export yourself; nothing is uploaded.</li>
+          <li>Deleted whenever you want: click a taught sign, or use Delete all.</li>
+        </ul>
+        <p class="hint">By teaching, you consent to those points being used to improve recognition — on your devices and, if you share an export file, on your team's devices.</p>
+        <p><a class="btn primary" href="#/teach">Teach signs now</a></p>
+        <p class="hint">A guided contribution mode for a shared dataset (consent form, signer ID, 20 words × 5 takes) is planned for the next release.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-about">
+    <div class="doc">
+      <h2>About</h2>
+      <div class="card pad">
+        <h3>The model, honestly</h3>
+        <dl class="stats">
+          <div><dt>Model version</dt><dd id="aboutVersion">—</dd></div>
+          <div><dt>Number of signs</dt><dd id="aboutSigns">—</dd></div>
+          <div><dt>Accuracy, unseen ASL signers</dt><dd id="aboutAcc">—</dd></div>
+          <div><dt>Accuracy, Nigerian signers</dt><dd>Not measured yet — no multi-signer NSL data exists</dd></div>
+        </dl>
+        <p>Pre-trained on Google ISLR (ASL, 21 signers) and fine-tuned on NSL-212. Of the 20 health words, <i>yes, no, thank you, water</i> and <i>sick</i> draw on several signers each; the other 15 lean on single recordings. For anything critical, use Teach mode — signs you teach are checked first and work the most reliably.</p>
+      </div>
+      <div class="card pad">
+        <h3>Privacy</h3>
+        <ul>
+          <li>Video and audio never leave your device; recognition and teaching run in the browser.</li>
+          <li>The only things sent to a server are the words you ask to turn into a sentence (a phrasebook on your device covers every case the service misses), and your speech audio while live recognition is on — that part is handled by your browser's own service.</li>
+          <li>Nothing is printed or shared yet by this version; print, PDF and share arrive together with a read-before-approving step.</li>
+        </ul>
+      </div>
+      <div class="card pad">
+        <h3>Licences &amp; credits</h3>
+        <ul>
+          <li>Training data: Google ISLR (CC BY 4.0), NSL-212 (CC0).</li>
+          <li>MediaPipe (Apache 2.0) for body and hand tracking; onnxruntime-web (MIT) to run the model.</li>
+          <li>Fonts: Space Grotesk and Inter (SIL Open Font Licence).</li>
+          <li>Sentence service: optional server function; without it the offline phrasebook is used.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-settings">
+    <div class="doc">
+      <h2>Settings</h2>
+      <div class="card pad">
+        <fieldset>
+          <legend>Theme</legend>
+          <div class="opt" id="themeGroup" role="radiogroup" aria-label="Theme">
+            <label class="chk"><input type="radio" name="theme" value="system"> System</label>
+            <label class="chk"><input type="radio" name="theme" value="light"> Light</label>
+            <label class="chk"><input type="radio" name="theme" value="dark"> Dark</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Text size</legend>
+          <div class="opt" id="sizeGroup" role="radiogroup" aria-label="Text size">
+            <label class="chk"><input type="radio" name="tsize" value="m"> Default</label>
+            <label class="chk"><input type="radio" name="tsize" value="l"> Large</label>
+            <label class="chk"><input type="radio" name="tsize" value="x"> Extra large</label>
+          </div>
+        </fieldset>
+        <p class="hint">Voice, speech rate, confidence threshold and vocabulary defaults arrive in a later update.</p>
+      </div>
     </div>
   </section>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js"></script>
-<script type="module" src="js/main.js"></script>
+<footer>
+  <nav aria-label="Footer">
+    <a href="#/teach">Teach</a><a href="#/contribute">Contribute</a><a href="#/settings">Settings</a><a href="#/about">About &amp; privacy</a>
+  </nav>
+  <p>ComBridge · Nigerian Sign Language ⇄ text &amp; speech · Your camera and your signs stay on this device.</p>
+</footer>
+
+<script type="module" src="js/app/boot.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 ## app/  (deploy this folder)
 The live app (v3): camera, hand tracking, sign recognition, Teach mode, "none of these",
 continuous signing, sentence builder, speech-to-text. See app/README.md to deploy on Vercel.
-Model files: app/combridge_v3.onnx and app/combridge_v3_meta.json.
+Model files: app/combridge_v4.onnx and app/combridge_v4_meta.json.
 
 ## training/
 - train_v3.py: the exact script that trained v3 on Kaggle (GPU T4).
@@ -15,7 +15,7 @@ Model files: app/combridge_v3.onnx and app/combridge_v3_meta.json.
 ## Results (v3)
 - ASL, 250 signs, on 3 signers the model never saw: 75.3%
 - NSL words that also exist in ASL (50 words), on unseen signers: about 89%
-- "None of these" threshold: 0.62 (keeps 99% of NSL clips, rejects most other signs)
+- "None of these" threshold: 0.53 (keeps 99% of NSL clips, rejects most other signs)
 - Of the 20 health words, yes / no / thank you / water / sick have multi-signer data;
   the rest rely on one NSL recording, so use Teach mode for them.
 

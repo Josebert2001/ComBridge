@@ -1,0 +1,48 @@
+[      0s] device cuda smoke False
+[      3s] NSL train augmentation column: is_augmented {'True': 1696, 'False': 212}
+[      6s] ISLR loaded 0 / 94477
+[    137s] ISLR loaded 20000 / 94477
+[    270s] ISLR loaded 40000 / 94477
+[    387s] ISLR loaded 60000 / 94477
+[    505s] ISLR loaded 80000 / 94477
+[    587s] NSL {'train': (1908, 48, 75, 2), 'val': (212, 48, 75, 2), 'test': (212, 48, 75, 2)} | ISLR (94477, 96, 75, 2) signers 21
+[    587s] NSL pose: present 1.00, x 0.14..0.88, y 0.07..2.05
+[    587s] NSL lhand: present 0.50, x 0.01..0.90, y -0.04..1.08
+[    587s] NSL rhand: present 0.37, x 0.01..0.90, y 0.01..1.07
+[    587s] NSL hand-visible fraction by frame: [0.03, 0.26, 0.49, 0.66, 0.77, 0.83, 0.89, 0.93, 0.95, 0.96, 0.97, 0.97, 0.97, 0.98, 0.97, 0.99, 1.0, 1.0, 0.99, 0.96, 0.96, 0.95, 0.91, 0.86, 0.83, 0.77, 0.69, 0.59, 0.52, 0.43, 0.38, 0.33, 0.27, 0.22, 0.17, 0.12, 0.1, 0.06, 0.04, 0.02, 0.02, 0.01, 0.01, 0.0, 0.0, 0.0, 0.0, 0.0]
+[    587s] ISLR frames per clip pct 5/50/95: [6.0, 22.0, 96.0]
+[    587s] NSL words with ASL multi-signer data: 55 ['apple', 'bad', 'book', 'boy', 'brother', 'bye', 'car', 'chair', 'cut', 'drink', 'face', 'fall', 'fast', 'fine', 'fish', 'flower', 'food', 'girl', 'give', 'go', 'grandfather', 'grandmother', 'grass', 'hate', 'have', 'hear', 'hide', 'hot', 'kiss', 'later', 'make', 'man', 'milk', 'moon', 'mother', 'no', 'now', 'orange', 'pen', 'person', 'police', 'rain', 'room', 'same', 'sick', 'table', 'television', 'thank you', 'time', 'toilet', 'tomorrow', 'tree', 'water', 'yes', 'yesterday']
+[    587s] held-out signers: calibration [49445, 53618] test [55372, 61333, 62590] | train clips 70564 cal 9624 test 14289
+[    592s] NSL-head pool: NSL 2120 | overlap ASL 15487 | other ASL 55077
+[    592s] params 1.446223 M
+[    598s] training 24000 steps
+[    722s] step 2000/24000 loss 3.778 lr 9.98e-04
+[    724s]   calibration signers @2000 {"asl_clean": 0.3627, "overlap_clean": 0.6906, "asl_idle": 0.3593, "overlap_idle": 0.6808}
+[    851s] step 4000/24000 loss 3.229 lr 9.69e-04
+[    853s]   calibration signers @4000 {"asl_clean": 0.6002, "overlap_clean": 0.8066, "asl_idle": 0.5858, "overlap_idle": 0.7954}
+[    979s] step 6000/24000 loss 2.810 lr 9.02e-04
+[    982s]   calibration signers @6000 {"asl_clean": 0.6305, "overlap_clean": 0.8197, "asl_idle": 0.6167, "overlap_idle": 0.8015}
+[   1108s] step 8000/24000 loss 2.722 lr 8.05e-04
+[   1110s]   calibration signers @8000 {"asl_clean": 0.6516, "overlap_clean": 0.8187, "asl_idle": 0.6349, "overlap_idle": 0.8062}
+[   1236s] step 10000/24000 loss 2.653 lr 6.85e-04
+[   1239s]   calibration signers @10000 {"asl_clean": 0.6532, "overlap_clean": 0.8276, "asl_idle": 0.6385, "overlap_idle": 0.8094}
+[   1365s] step 12000/24000 loss 2.802 lr 5.50e-04
+[   1367s]   calibration signers @12000 {"asl_clean": 0.6443, "overlap_clean": 0.8206, "asl_idle": 0.6269, "overlap_idle": 0.8085}
+[   1493s] step 14000/24000 loss 2.628 lr 4.11e-04
+[   1495s]   calibration signers @14000 {"asl_clean": 0.6482, "overlap_clean": 0.8145, "asl_idle": 0.6355, "overlap_idle": 0.8015}
+[   1621s] step 16000/24000 loss 2.238 lr 2.79e-04
+[   1624s]   calibration signers @16000 {"asl_clean": 0.6435, "overlap_clean": 0.8066, "asl_idle": 0.6313, "overlap_idle": 0.7973}
+[   1749s] step 18000/24000 loss 2.399 lr 1.65e-04
+[   1752s]   calibration signers @18000 {"asl_clean": 0.6429, "overlap_clean": 0.8094, "asl_idle": 0.6283, "overlap_idle": 0.795}
+[   1878s] step 20000/24000 loss 2.141 lr 7.55e-05
+[   1880s]   calibration signers @20000 {"asl_clean": 0.6438, "overlap_clean": 0.8089, "asl_idle": 0.6309, "overlap_idle": 0.7931}
+[   2006s] step 22000/24000 loss 2.214 lr 1.93e-05
+[   2008s]   calibration signers @22000 {"asl_clean": 0.6373, "overlap_clean": 0.7996, "asl_idle": 0.6231, "overlap_idle": 0.787}
+[   2134s] step 24000/24000 loss 2.110 lr 4.00e-09
+[   2136s]   calibration signers @24000 {"asl_clean": 0.638, "overlap_clean": 0.8015, "asl_idle": 0.6268, "overlap_idle": 0.7894}
+[   2136s] selected checkpoint from step 10000 (best on calibration signers)
+[   2144s] FINAL (EMA) {"asl_clean": 0.7623, "overlap_clean": 0.9116, "asl_idle": 0.7565, "overlap_idle": 0.9055, "nsl_test_clean": 1.0, "nsl_test_idle": 1.0}
+[   2145s] reject threshold 0.53: keeps 90% of correct NSL-word signs, rejects 85% of other signs / idle (calibration signers)
+[   2147s] on TEST signers: keeps 94% of correct NSL-word signs, rejects 86% of non-NSL signs
+[   2147s] per-word accuracy, NSL words with ASL data, unseen signers: {"fast": 0.481, "room": 0.661, "same": 0.691, "go": 0.694, "car": 0.741, "bye": 0.75, "grandmother": 0.778, "fall": 0.792, "fish": 0.804, "give": 0.833, "person": 0.836, "chair": 0.852, "mother": 0.852, "book": 0.868, "grass": 0.881, "hide": 0.893, "food": 0.902, "kiss": 0.903, "hate": 0.911, "sick": 0.911, "girl": 0.927, "time": 0.927, "make": 0.931, "man": 0.932, "cut": 0.933, "drink": 0.933, "bad": 0.934, "tree": 0.944, "fine": 0.945, "milk": 0.945, "pen": 0.947, "rain": 0.948, "thank you": 0.948, "hot": 0.95, "hear": 0.955, "have": 0.962, "no": 0.963, "face": 0.964, "grandfather": 0.965, "brother": 0.966, "later": 0.966, "yes": 0.981, "moon": 0.982, "television": 0.982, "toilet": 0.982, "tomorrow": 0.982, "boy": 0.983, "yesterday": 0.983, "apple": 1.0, "flower": 1.0, "now": 1.0, "orange": 1.0, "police": 1.0, "table": 1.0, "water": 1.0}
+[   2153s] exported /kaggle/working/combridge_v4.onnx (5.67 MB), onnx-vs-torch max diff 1.0132789611816406e-06

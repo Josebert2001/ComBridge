@@ -9,4 +9,4 @@ Nigerian Sign Language to text/speech, and speech to text, in the browser. Stati
 5. Before you finish any change: `node tests/unit.mjs` must pass, and say what you could not verify (camera, mic, printer need a real device).
 6. Fix only what the task lists. Extra ideas go in a "follow-ups" list in your PR, not in the same change.
 7. Fail closed. Test odd inputs (empty, partial, corrupt, huge) and confirm each new test fails on the old code.
-8. Never commit secrets. `ANTHROPIC_API_KEY` is only set in Vercel.
+8. Never commit secrets. `GEMINI_API_KEY` is only set in Vercel.
