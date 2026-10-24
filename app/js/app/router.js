@@ -34,6 +34,10 @@ export function initRouter({ loadApp } = {}) {
       if (here) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
     });
+    // The two tabs that are buttons (they also drive main.js's teach state).
+    [[tabUse, 'use'], [tabTeach, 'teach']].forEach(([b, name]) => {
+      if (r === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
   };
 
   const render = () => {
