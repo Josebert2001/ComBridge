@@ -1,21 +1,22 @@
-﻿// TRACK A. Camera + MediaPipe tracking + frame building + fixed-length recording.
+// TRACK A. Camera + MediaPipe tracking + frame building + fixed-length recording.
 import { FilesetResolver, PoseLandmarker, HandLandmarker } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
 import { FRAME_LEN } from '../core/constants.js';
-import { validPoint, visiblePoint, validFrame, usableClip, trackingQuality, MAX_CLIP_FRAMES } from './quality.js';
+import { finitePoint, validPoint, validFrame, usableClip, trackingQuality, MAX_CLIP_FRAMES } from './quality.js';
 
 // One frame: pose 0-32, left hand 33-53, right hand 54-74. Missing = zero.
 export function buildFrame(pr, hr) {
   const pl = pr?.landmarks?.[0];
-  if (!Array.isArray(pl) || pl.length !== 33 || !Array.from(pl).every(validPoint)) return null;
+  if (!Array.isArray(pl) || pl.length !== 33 || !Array.from(pl).every(finitePoint)) return null;
   const f = new Float32Array(FRAME_LEN);
   for (let i = 0; i < 33; i++) {
-    if (visiblePoint(pl[i])) { f[2 * i] = pl[i].x; f[2 * i + 1] = pl[i].y; }
+    // Match training input: retain raw finite pose coordinates, even offscreen.
+    f[2 * i] = pl[i].x; f[2 * i + 1] = pl[i].y;
   }
   const raw = hr?.landmarks;
   const hs = Array.isArray(raw) && raw.length <= 2
     ? raw.filter(h => Array.isArray(h) && h.length === 21 && Array.from(h).every(validPoint)) : [];
   // Without both pose wrists, left/right assignment is ambiguous: omit hands.
-  if (!visiblePoint(pl[15]) || !visiblePoint(pl[16])) return f;
+  if (!finitePoint(pl[15]) || !finitePoint(pl[16])) return f;
   const d = (h, i) => Math.hypot(h[0].x - pl[i].x, h[0].y - pl[i].y);
   let left = null, right = null;
   if (hs.length === 1) { d(hs[0], 15) <= d(hs[0], 16) ? left = hs[0] : right = hs[0]; }

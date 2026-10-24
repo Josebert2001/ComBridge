@@ -8,7 +8,9 @@ Camera startup preserves browser error names and releases acquired tracks when
 playback fails. Partial tracker initialization is released before CPU fallback.
 Tracker exceptions produce empty tracking data and the next frame retries.
 Malformed points and incomplete hands never become model samples. Missing or
-low-visibility pose wrists suppress hand assignment rather than guessing sides.
+non-finite pose wrists prevent capture rather than guessing sides. Finite raw
+pose coordinates are retained even outside 0–1 or at low visibility, matching
+training input; visibility only affects the advisory body-quality signal.
 Button recordings resolve to an empty clip on insufficient hand evidence,
 invalid durations or replacement by a new recording. A wall-clock timer settles
 recordings even when camera delivery or animation callbacks stop.

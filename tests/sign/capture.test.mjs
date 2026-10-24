@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
+import { validFrame, usableClip, trackingQuality } from '../../app/js/sign/quality.js';
 
 // Stub only the browser CDN import so the same regressions can run on the baseline.
 async function loadSign(name) {
@@ -38,7 +39,84 @@ test('frame building fails closed on absent, partial, corrupt and oversized trac
     assert.ok(f.slice(66).every(v => v === 0));
   }
   const pr = pose(); pr.landmarks[0][15].visibility = .1;
-  assert.ok(capture.buildFrame(pr, { landmarks: [hand()] }).slice(66).every(v => v === 0));
+  assert.ok(capture.buildFrame(pr, { landmarks: [hand()] }).slice(66).some(v => v !== 0));
+});
+
+test('webcam pose preserves finite offscreen and low-visibility coordinates', () => {
+  const pr = pose();
+  for (let i = 23; i < 33; i++) pr.landmarks[0][i] = { x: -.2, y: 1.2, visibility: .1 };
+  const f = capture.buildFrame(pr, { landmarks: [hand()] });
+  assert.ok(f instanceof Float32Array);
+  for (let i = 0; i < 33; i++) {
+    assert.equal(f[i * 2], Math.fround(pr.landmarks[0][i].x));
+    assert.equal(f[i * 2 + 1], Math.fround(pr.landmarks[0][i].y));
+  }
+  for (const index of [11, 12, 15, 16, 32]) {
+    for (const value of [NaN, Infinity, -Infinity, undefined]) {
+      const bad = pose(); bad.landmarks[0][index].y = value;
+      assert.equal(capture.buildFrame(bad, { landmarks: [hand()] }), null);
+    }
+  }
+});
+
+test('low-visibility wrists still assign both hands by raw wrist coordinates', () => {
+  const pr = pose();
+  pr.landmarks[0][15] = { x: .2, y: 1.2, visibility: 0 };
+  pr.landmarks[0][16] = { x: .8, y: .5, visibility: .1 };
+  const left = hand().map(p => ({ ...p, x: .2, y: .9 }));
+  const right = hand().map(p => ({ ...p, x: .8 }));
+  const f = capture.buildFrame(pr, { landmarks: [right, left] });
+  assert.ok(f);
+  assert.equal(f[66], Math.fround(.2));
+  assert.equal(f[108], Math.fround(.8));
+  assert.equal(f[31], Math.fround(1.2));
+});
+
+test('frame and clip validation allow finite raw pose values while bounding hands', () => {
+  const f = frame(); f[0] = -.2; f[65] = 1.2;
+  assert.equal(validFrame(f), true);
+  assert.equal(usableClip(Array(8).fill(f)), true);
+  for (const index of [0, 65, 66, 149]) {
+    for (const value of [NaN, Infinity, -Infinity]) {
+      const bad = f.slice(); bad[index] = value;
+      assert.equal(validFrame(bad), false);
+      assert.equal(usableClip(Array(8).fill(bad)), false);
+    }
+  }
+  for (const index of [66, 107, 108, 149]) {
+    for (const value of [-.01, 1.01]) {
+      const bad = f.slice(); bad[index] = value;
+      assert.equal(validFrame(bad), false);
+      assert.equal(usableClip(Array(8).fill(bad)), false);
+    }
+    const badHand = hand(); badHand[0].x = 1.2;
+    assert.ok(capture.buildFrame(pose(), { landmarks: [badHand] }).slice(66).every(v => v === 0));
+  }
+  const missing = f.slice(); missing.fill(0, 66);
+  assert.equal(validFrame(missing), true);
+  assert.equal(usableClip(Array(8).fill(missing)), false);
+});
+
+test('body quality uses finite shoulders and optional visibility, independently of pose buffering', () => {
+  const pr = pose(); pr.landmarks[0][11].x = -.1;
+  assert.equal(trackingQuality(pr, null).bodyVisible, true);
+  assert.equal(trackingQuality(pr, null).tooClose, true);
+  delete pr.landmarks[0][11].visibility;
+  assert.equal(trackingQuality(pr, null).bodyVisible, true);
+  pr.landmarks[0][11].visibility = .1;
+  assert.equal(trackingQuality(pr, null).bodyVisible, false);
+  assert.equal(capture.buildFrame(pr, {}).at(22), Math.fround(-.1));
+  for (const index of [11, 12]) {
+    for (const point of [undefined, { x: NaN, y: .5 }, { x: .5, y: Infinity }, { x: .5 }]) {
+      const bad = pose(); bad.landmarks[0][index] = point;
+      assert.equal(trackingQuality(bad, null).bodyVisible, false);
+    }
+  }
+});
+
+test('capture source has no UTF-8 BOM', async () => {
+  const bytes = await readFile(new URL('../../app/js/sign/capture.js', import.meta.url));
+  assert.notDeepEqual([...bytes.subarray(0, 3)], [0xef, 0xbb, 0xbf]);
 });
 
 test('recorder rejects clips with fewer than eight hand frames', async () => {

@@ -3,7 +3,10 @@ import { FRAME_LEN, MIN_CLIP_FRAMES } from '../core/constants.js';
 
 export function validFrame(f) {
   if (!(f instanceof Float32Array) || f.length !== FRAME_LEN) return false;
-  for (const v of f) if (!Number.isFinite(v) || v < 0 || v > 1) return false;
+  for (let i = 0; i < f.length; i++) {
+    const v = f[i];
+    if (!Number.isFinite(v) || (i >= 66 && (v < 0 || v > 1))) return false;
+  }
   return true;
 }
 
@@ -30,8 +33,9 @@ export function usableClip(frames) {
   return hands >= MIN_CLIP_FRAMES;
 }
 
-export const validPoint = p => p && Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
-export const visiblePoint = p => validPoint(p) && (p.visibility === undefined || (Number.isFinite(p.visibility) && p.visibility >= .5));
+export const finitePoint = p => p && Number.isFinite(p.x) && Number.isFinite(p.y);
+export const validPoint = p => finitePoint(p) && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1;
+export const visiblePoint = p => finitePoint(p) && (p.visibility === undefined || (Number.isFinite(p.visibility) && p.visibility >= .5));
 
 export function trackingQuality(pr, f, light = 'unknown') {
   const p = pr?.landmarks?.[0];
