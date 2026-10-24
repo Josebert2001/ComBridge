@@ -9,28 +9,40 @@ import * as ui from './app/ui.js';
 import { buildSentence, speak } from './app/output.js';
 import { toggleListening, stopListening, voiceSupported } from './app/voice.js';
 import { createSession } from './app/session.js';
-import { addToTray, replaceLast } from './app/tray.js';
+import { addToTray, applyAlt } from './app/tray.js';
+import { createApproval } from './app/approve.js';
+import { cameraWanted, micAllowed } from './app/presence.js';
+import { routeOf } from './app/router.js';
 import { initLayers, layerIsOpen } from './app/layers.js';
 
 const { $ } = ui;
 const video = $('video'), canvas = $('overlay');
 let model = null, trackers = null, stopLoop = null, running = false, want = false, starting = null;
-let busy = false, words = [];
+let busy = false, words = [], building = 0;
+const approval = createApproval();
 let taught = createTaughtStore(localStorage);
 const recorder = createRecorder(), seg = createSegmenter();
 
 const refreshTaught = () => ui.renderTaught(taught.all(), k => { if (ui.confirmDelete(k)) { taught.remove(k); refreshTaught(); } });
-const setWords = next => { words = next; $('built').textContent = ''; refreshWords(); };
+const closeDraft = msg => { if (approval.discard()) ui.hideApproval(msg); };
+const setWords = next => {
+  if (approval.open && next !== words) { closeDraft('Words changed. Make the sentence again.'); ui.toast('Words changed, make the sentence again'); }
+  building++; words = next; refreshWords();
+};
 const refreshWords = () => ui.renderWords(words, i => setWords(words.filter((_, j) => j !== i)));
 const addWord = w => { const next = addToTray(words, w); if (next !== words) setWords(next); };
 
 // ---------- bus: recognition results -> UI/output ----------
+// Recognised words only reach the tray. Nothing is added to the conversation or spoken until the user approves a sentence.
 on('sign:result', r => {
+  let shown = r.pick; // the word this result currently stands for in the tray
   ui.showResult(r, undefined, alt => {
-    if (r.pick) { setWords(replaceLast(words, r.pick, alt)); ui.toast(`Changed to "${alt}"`); }
-    else { addWord(alt); ui.addMsg('sign', alt); if ($('tts').checked) speak(alt); }
+    if (!shown) { addWord(alt); shown = alt; ui.toast(`Added "${alt}" to the tray`); return; }
+    const a = applyAlt(words, shown, alt);
+    if (a.changed) { setWords(a.words); shown = a.shown; ui.toast(`Changed to "${alt}"`); }
+    else ui.toast('That word is no longer in the tray');
   });
-  if (r.pick) { addWord(r.pick); ui.addMsg('sign', r.pick); if ($('tts').checked) speak(r.pick); }
+  if (r.pick) addWord(r.pick);
 });
 on('sign:error', msg => ui.showResult(null, msg));
 on('voice:text', t => ui.addMsg('voice', t));
@@ -54,6 +66,18 @@ async function loadSign() {
   if (!trackers) { ui.setLoad(2, 3, 'Loading hand tracking…'); trackers = await startTracking(); }
 }
 const releaseCamera = () => { video.srcObject?.getTracks().forEach(t => t.stop()); video.srcObject = null; };
+
+// Camera follows presence: only on Translate/Teach, tab visible, and a mode that needs it. Models/trackers stay loaded.
+const reconcileCamera = () => {
+  const on = cameraWanted({ route: routeOf(location.hash), mode: session.mode, teaching: session.teaching, visible: document.visibilityState === 'visible' });
+  if (on) startSign(); else stopSign();
+};
+const reconcilePresence = () => {
+  reconcileCamera();
+  if (!micAllowed({ route: routeOf(location.hash), visible: document.visibilityState === 'visible' })) stopListening();
+};
+addEventListener('hashchange', reconcilePresence);
+document.addEventListener('visibilitychange', reconcilePresence);
 
 function startSign() {
   want = true;
@@ -88,6 +112,7 @@ function startSign() {
 }
 function stopSign() {
   want = false;
+  recorder.start(0); // cancels any recording in progress
   stopLoop?.(); stopLoop = null; running = false;
   releaseCamera(); ui.setReady(false); ui.setLive(false); ui.setPills(null);
   ui.setStage('off'); ui.setStatus(trackers ? 'Camera off' : 'Voice ready', 'ready');
@@ -95,7 +120,7 @@ function stopSign() {
 
 const session = createSession({
   storage: localStorage,
-  sign: { start: startSign, stop: stopSign },
+  sign: { start: reconcileCamera, stop: reconcileCamera }, // session says what the mode needs; presence decides
   voice: {
     supported: voiceSupported(),
     stop: stopListening,
@@ -133,11 +158,25 @@ $('tabUse').onclick = () => session.setTeaching(false);
 $('tabTeach').onclick = () => session.setTeaching(true);
 
 $('buildBtn').onclick = async () => {
-  if (!words.length) return;
-  $('built').textContent = '…';
+  if (!words.length || approval.open) return;
+  const ticket = ++building;
+  ui.setBuilding(true);
   const text = await buildSentence(words);
-  $('built').textContent = text; ui.addMsg('sign', text); if ($('tts').checked) speak(text);
+  if (ticket !== building) return; // words changed while waiting: the sentence would be stale
+  ui.setBuilding(false);
+  if (approval.show(text)) ui.showApproval(text); else ui.toast('Could not make a sentence. Try again.');
 };
+$('approveBtn').onclick = () => {
+  if (approval.open) approval.edit($('builtText').value); // take any inline edit
+  const text = approval.approve();
+  if (!text) { ui.toast('Type a sentence first, or discard'); return; }
+  ui.hideApproval('Sentence approved'); ui.addMsg('sign', text);
+  if ($('tts').checked) speak(text);
+  words = []; refreshWords();
+};
+$('editBtn').onclick = () => ui.setEditing($('builtText').readOnly);
+$('builtText').addEventListener('input', e => approval.edit(e.target.value));
+$('discardBtn').onclick = () => { closeDraft('Sentence discarded'); $('buildBtn').focus(); };
 $('clearBtn').onclick = () => setWords([]);
 
 $('teachBtn').onclick = async () => {

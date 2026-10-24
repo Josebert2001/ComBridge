@@ -127,7 +127,17 @@
         <div class="cardhead"><h3>Sentence</h3></div>
         <div id="sentence"><span class="hint">Recognised words collect here. Tap a word to remove it.</span></div>
         <div class="row"><button id="buildBtn" class="btn primary slim" type="button" disabled>Make sentence</button><button id="clearBtn" class="btn ghost" type="button" disabled>Clear</button></div>
-        <div id="built" aria-live="polite"></div>
+        <div id="built" class="approve" role="group" aria-label="Approve sentence" hidden>
+          <p class="approve-tag"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>Machine guess, check before using</p>
+          <label class="sr" for="builtText">Sentence to approve</label>
+          <textarea id="builtText" class="approve-text" rows="2" readonly></textarea>
+          <div class="row approve-btns">
+            <button id="approveBtn" class="btn primary slim" type="button">Approve</button>
+            <button id="editBtn" class="btn ghost" type="button" aria-pressed="false">Edit</button>
+            <button id="discardBtn" class="btn ghost" type="button">Discard</button>
+          </div>
+        </div>
+        <p id="builtLive" class="sr" aria-live="polite"></p>
       </section>
 
       <section class="card pad convo use grow" aria-label="Conversation">
