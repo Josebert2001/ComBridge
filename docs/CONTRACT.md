@@ -6,7 +6,7 @@ Changing anything in this file needs sign-off from the integrator (Claude sessio
 ## Ownership
 | Path | Owner |
 |---|---|
-| `app/js/sign/**`, `app/combridge_v3*`, `training/**`, `tests/sign/**` | **Track A** (recognition and data) |
+| `app/js/sign/**`, `app/combridge_v*`, `training/**`, `tests/sign/**` | **Track A** (recognition and data) |
 | `app/js/app/**`, `app/css/**`, `app/index.html`, `app/api/**`, `app/vercel.json`, `app/sw.js`, `tests/app/**` | **Track B** (product and UI) |
 | `app/js/core/**`, `app/js/main.js`, `docs/CONTRACT.md` | **Integrator only** (request changes via a note in your PR) |
 
@@ -15,7 +15,7 @@ Never edit a file you do not own. If you need a change there, say so in the PR d
 ## Data formats
 - **Frame**: `Float32Array(150)`. 75 points x (x, y), each 0..1. Points 0-32 pose, 33-53 left hand, 54-74 right hand. `0` means missing.
 - **Clip**: `Float32Array[]` of frames, any length >= `MIN_CLIP_FRAMES` (8). The recogniser resamples to `L = 48`.
-- **Model I/O** (`combridge_v3.onnx`): input `landmarks [1,48,75,2]`, outputs `probs [212]`, `embedding [192]`.
+- **Model I/O** (`combridge_v4.onnx`): input `landmarks [1,48,75,2]`, outputs `probs [212]`, `embedding [192]`.
 - **Taught store**: `{ [word]: number[192][] }` in `localStorage['combridge_taught']`. Export file: `{ "combridge": 3, "taught": {...} }`.
 - Constants live in `js/core/constants.js`; both tracks import them, never copy them.
 

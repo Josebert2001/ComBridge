@@ -12,7 +12,7 @@ import { toggleListening } from './app/voice.js';
 const { $ } = ui;
 const video = $('video'), canvas = $('overlay');
 let model = null, teaching = false, busy = false, words = [];
-const taught = createTaughtStore(localStorage);
+let taught = createTaughtStore(localStorage);
 const recorder = createRecorder(), seg = createSegmenter();
 
 const refreshTaught = () => ui.renderTaught(taught.all(), k => { if (ui.confirmDelete(k)) { taught.remove(k); refreshTaught(); } });
@@ -36,6 +36,9 @@ async function init() {
   try {
     ui.setStatus('Loading sign model…');
     model = await loadModel(ort);
+    taught = createTaughtStore(localStorage, model.meta.embedding_dim, model.meta.version);
+    if (taught.checkVersion()) $('teachInfo').textContent = 'Model updated, please re-teach your signs.';
+    refreshTaught();
     $('wordlist').innerHTML = model.meta.labels.map(l => `<option value="${l}">`).join('');
     ui.setStatus('Loading hand tracking…');
     const trackers = await startTracking();
@@ -104,7 +107,7 @@ $('exportBtn').onclick = () => {
 };
 $('importFile').onchange = async e => {
   try { taught.importJson(await e.target.files[0].text()); refreshTaught(); $('teachInfo').textContent = 'Imported.'; }
-  catch (err) { $('teachInfo').textContent = 'That file is not a ComBridge export.'; }
+  catch (err) { $('teachInfo').textContent = err.message === 'model mismatch' ? 'That export is from an older model, please re-teach.' : 'That file is not a ComBridge export.'; }
 };
 $('wipeBtn').onclick = () => { if (ui.confirmDelete('all words')) { taught.clear(); refreshTaught(); } };
 

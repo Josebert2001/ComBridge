@@ -57,6 +57,23 @@ await t('taught store: add, export, import keeps only right-sized vectors, survi
   const bad = store(); bad.setItem('combridge_taught', '{not json'); assert.deepEqual(createTaughtStore(bad).all(), {});
   assert.throws(() => other.importJson('nope'));
 });
+await t('taught store: model version change clears old examples, same version keeps them', () => {
+  const m = store(); const v3 = createTaughtStore(m, 3, 3); v3.add('a', [1, 2, 3]);
+  assert.equal(v3.checkVersion(), false);
+  const v4 = createTaughtStore(m, 3, 4); assert.equal(v4.checkVersion(), true); assert.deepEqual(v4.all(), {});
+  assert.deepEqual(createTaughtStore(m, 3, 4).all(), {});
+  v4.add('b', [1, 2, 3]); const again = createTaughtStore(m, 3, 4); assert.equal(again.checkVersion(), false); assert.equal(again.all().b.length, 1);
+  const legacy = store(); createTaughtStore(legacy, 3).add('old', [1, 2, 3]);
+  assert.equal(createTaughtStore(legacy, 3, 4).checkVersion(), true);
+  assert.equal(createTaughtStore(store(), 3, 4).checkVersion(), false);
+  assert.throws(() => v4.importJson(JSON.stringify({ model: 3, taught: { a: [[1, 2, 3]] } })), /model mismatch/);
+});
+await t('decide: v4 probs need not sum to 1; threshold read from meta (0.53)', () => {
+  const m = { labels: ['yes', 'no'], reject_threshold: 0.53 };
+  assert.equal(decide({ probs: [0.55, 0.1], emb: [0] }, { mode: 'all', taught: {}, meta: m }).pick, 'yes');
+  assert.equal(decide({ probs: [0.52, 0.1], emb: [0] }, { mode: 'all', taught: {}, meta: m }).pick, null);
+  assert.equal(decide({ probs: [0.54, 0.1], emb: [0] }, { mode: 'all', taught: {}, meta: { labels: m.labels } }).pick, 'yes');
+});
 await t('localSentence phrasebook', () => assert.equal(localSentence(['help', 'water', 'thank you']), 'I need help. I need water. Thank you.'));
 await t('buildSentence falls back on network failure and non-200', async () => {
   assert.equal(await buildSentence(['yes'], () => Promise.reject(new Error('x'))), 'Yes.');

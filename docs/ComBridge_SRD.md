@@ -19,7 +19,7 @@ This SRD specifies how ComBridge v1 is built: a static browser app plus one opti
 | Landmarks | MediaPipe points: 33 body (pose) + 21 per hand, x/y in 0–1 image coordinates |
 | Clip | One sign as 48 frames × 75 points × 2 coordinates |
 | Embedding | 192-number fingerprint of a clip, used to match taught signs |
-| Reject threshold | Minimum model confidence (0.62) before a word is accepted |
+| Reject threshold | Minimum model confidence (0.53, read from meta) before a word is accepted |
 | WER | Word error rate of speech-to-text |
 
 ## 2. System architecture
@@ -58,8 +58,8 @@ Each module is a separate ES module so it can be tested alone; heavy libraries l
 
 ### 3.4 Recogniser (FR-22, 23, 26)
 
-- Resample each clip to 48 frames (nearest index) and run `combridge_v3.onnx` with onnxruntime-web 1.17.3 (WASM) → `probs[212]`, `embedding[192]`.
-- Decision order: (1) taught examples — best cosine similarity ≥ 0.80 wins; (2) model — top probability within the chosen vocabulary ≥ 0.62 wins; (3) otherwise “Didn’t recognise that”.
+- Resample each clip to 48 frames (nearest index) and run `combridge_v4.onnx` with onnxruntime-web 1.17.3 (WASM) → `probs[212]`, `embedding[192]`.
+- Decision order: (1) taught examples — best cosine similarity ≥ 0.80 wins; (2) model — top probability within the chosen vocabulary ≥ reject_threshold (0.53) wins; (3) otherwise “Didn’t recognise that”.
 - Return the top 3 candidates with scores so the user can correct or reject the word.
 - Recognised words are de-duplicated against the previous word and capped at 20 per message.
 
@@ -82,14 +82,14 @@ Each module is a separate ES module so it can be tested alone; heavy libraries l
 
 ### 3.7 Settings & About (FR-50, 51)
 
-- Shows model version, word list, test results and known limits from `combridge_v3_meta.json`.
+- Shows model version, word list, test results and known limits from `combridge_v4_meta.json`.
 - Settings stored in `localStorage`: confidence threshold (0.40–0.90), recording length, auto-speak, vocabulary, Continuous on/off.
 
 ## 4. Data specifications
 
 The model takes raw landmarks and does all normalisation internally, so the app and the training code share one input format.
 
-**Model I/O (`combridge_v3.onnx`, ONNX IR 8, opset 17, 4.2 MB)**
+**Model I/O (`combridge_v4.onnx`, ONNX IR 8, opset 17, 4.2 MB)**
 
 | Tensor | Shape | Content |
 | --- | --- | --- |
@@ -99,7 +99,7 @@ The model takes raw landmarks and does all normalisation internally, so the app 
 
 Inside the model: centre on the shoulder midpoint, scale by mean shoulder width (min 0.05), 7 pose points, both hands relative to the body and to their own wrist, hand-presence flags and frame-to-frame velocity (282 features per frame), then a 3-layer transformer (d = 192, 4 heads).
 
-**Model metadata (`combridge_v3_meta.json`)**: `version`, `frames`, `input`, `labels[212]`, `asl_accuracy_unseen_signers` (0.7534), `reject_threshold` (0.616), `overlap_words[50]`, `embedding_dim` (192).
+**Model metadata (`combridge_v4_meta.json`)**: `version`, `frames`, `input`, `labels[212]`, `asl_accuracy_unseen_signers` (0.7623), `reject_threshold` (0.53), `overlap_words[50]`, `embedding_dim` (192).
 
 **Taught-sign store** (`localStorage` key `combridge_taught`): `{ "<word>": [[192 floats rounded to 5 dp], …] }`.
 
@@ -237,7 +237,7 @@ ComBridge/
 │   ├── index.html            # shell + router
 │   ├── js/                   # landing, voice, sign, recogniser, output, teach, settings
 │   ├── assets/logo.png
-│   ├── models/combridge_v3.onnx, combridge_v3_meta.json
+│   ├── models/combridge_v4.onnx, combridge_v4_meta.json
 │   ├── api/sentence.js       # Vercel function
 │   └── vercel.json
 ├── training/train_v3.py      # Kaggle notebook source

@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path');
 const ort = require('onnxruntime-web');
 const APP = process.argv[2], DATA = process.argv[3];
-const meta = JSON.parse(fs.readFileSync(path.join(APP, 'combridge_v3_meta.json')));
+const meta = JSON.parse(fs.readFileSync(path.join(APP, 'combridge_v4_meta.json')));
 let taught = {}; const UI = { vocab: 'core' }; let F;
 (async () => {
   const R = await import(require('url').pathToFileURL(path.join(__dirname, '../app/js/sign/recogniser.js')).href);
@@ -10,7 +10,7 @@ let taught = {}; const UI = { vocab: 'core' }; let F;
   const C = await import(require('url').pathToFileURL(path.join(__dirname, '../app/js/core/constants.js')).href);
   F = { resample: R.resample, decide: r => R.decide(r, { mode: UI.vocab, taught, meta }), localSentence: O.localSentence, CORE: C.CORE };
   ort.env.wasm.numThreads = 1;
-  const sess = await ort.InferenceSession.create(fs.readFileSync(path.join(APP, 'combridge_v3.onnx')).buffer, { executionProviders: ['wasm'] });
+  const sess = await ort.InferenceSession.create(fs.readFileSync(path.join(APP, 'combridge_v4.onnx')).buffer, { executionProviders: ['wasm'] });
   const infer = async frames => { const o = await sess.run({ landmarks: new ort.Tensor('float32', F.resample(frames, 48), [1, 48, 75, 2]) }); return { probs: o.probs.data, emb: o.embedding.data }; };
   const missing = F.CORE.filter(w => !meta.labels.includes(w)); console.log('core words missing from model labels:', missing);
   const D = JSON.parse(fs.readFileSync(DATA));

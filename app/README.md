@@ -6,8 +6,8 @@ Nigerian Sign Language → text & speech, and speech → text, running in the br
 | File | Purpose |
 |---|---|
 | `index.html` | The whole app (camera, hand tracking, recognition, Teach mode, sentences, speech) |
-| `combridge_v3.onnx` | Sign model: transformer pre-trained on Google ISLR (ASL, 21 signers), fine-tuned on NSL-212 |
-| `combridge_v3_meta.json` | Word list, input format, "none of these" threshold, test results |
+| `combridge_v4.onnx` | Sign model: transformer pre-trained on Google ISLR (ASL, 21 signers), fine-tuned on NSL-212 |
+| `combridge_v4_meta.json` | Word list, input format, "none of these" threshold, test results |
 | `api/sentence.js` | Optional server function: turns signed words into a natural sentence with Claude |
 | `vercel.json` | Allows camera/mic and caches the model |
 
