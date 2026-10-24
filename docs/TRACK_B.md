@@ -1,5 +1,7 @@
 # Track B: Product and experience (OpenCode, branch `track-b`)
 
+Design reference: `docs/DESIGN_BRIEF.md` (read it before milestone 1).
+
 Goal: a professional, accessible, installable app that feels finished and works for Deaf and hearing users in the same conversation. Own `app/js/app/**`, `app/css/**`, `app/index.html`, `app/api/**`, `app/vercel.json`, `app/sw.js`, `tests/app/**`.
 
 ## Milestones (do in order, one PR each)
