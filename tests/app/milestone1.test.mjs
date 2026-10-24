@@ -105,7 +105,7 @@ await t('index.html: every element main.js wires exists, so a lazy load cannot c
 
 await t('index.html: landing shows logo, tagline, one Start, consent notice and three trust points', () => {
   const h = html();
-  assert.ok(h.includes('assets/logo.jpg'), 'FR-01 logo');
+  assert.ok(h.includes('assets/logo-mark.png'), 'FR-01 logo');
   assert.ok(h.includes('Bridging Communication Gaps'), 'FR-01 tagline');
   assert.ok(h.includes('>Start</a>') && h.includes('href="#/use"'), 'one primary Start action');
   assert.ok(h.includes('permission'), 'FR-03 consent notice');
