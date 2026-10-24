@@ -14,7 +14,7 @@ Nigerian Sign Language → text & speech, and speech → text, running in the br
 ## Deploy (Vercel, free)
 1. Put this folder in a GitHub repo (or drag it into vercel.com/new).
 2. Import it in Vercel. No build step or framework needed.
-3. Optional, for smarter sentences: in Project → Settings → Environment Variables add `ANTHROPIC_API_KEY`. Without it, "Make sentence" uses the built-in phrasebook.
+3. Optional, for smarter sentences: in Project → Settings → Environment Variables add `GEMINI_API_KEY`. Without it, "Make sentence" uses the built-in phrasebook.
 4. Open the https link and allow the camera.
 
 Any static host works (Netlify, GitHub Pages, Firebase) except `api/sentence.js`, which needs Vercel (or a port).

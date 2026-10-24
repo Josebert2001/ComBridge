@@ -130,7 +130,7 @@ No video, audio or real names are stored in contribution files.
 | --- | --- |
 | Request | `{ "words": ["help", "water"] }` — 1–30 strings, each ≤ 40 characters |
 | Response 200 | `{ "sentence": "I need help and some water." }` |
-| Errors | 405 not POST · 400 invalid words · 503 no `ANTHROPIC_API_KEY` · 502 upstream failed |
+| Errors | 405 not POST · 400 invalid words · 503 no `GEMINI_API_KEY` · 502 upstream failed |
 | Upstream | Anthropic Messages API, model `claude-haiku-5-5` (override with `SENTENCE_MODEL`), max 100 tokens |
 | Client fallback | Any non-200 → offline phrasebook sentence |
 
@@ -227,7 +227,7 @@ Already verified (24 Oct 2026): T-12, T-15, model file format, decision logic an
 
 ## 9. Deployment, structure and traceability
 
-**Deployment.** Push the `app/` folder to GitHub and import it into Vercel (no build step). Set `ANTHROPIC_API_KEY` (optional). Serve over HTTPS; models are cached by the browser for a week. Before a demo, open every screen once on the demo device to cache all models.
+**Deployment.** Push the `app/` folder to GitHub and import it into Vercel (no build step). Set `GEMINI_API_KEY` (optional). Serve over HTTPS; models are cached by the browser for a week. Before a demo, open every screen once on the demo device to cache all models.
 
 **Project structure**
 
