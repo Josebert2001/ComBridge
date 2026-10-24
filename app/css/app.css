@@ -78,11 +78,10 @@ body[data-route="use"] #app,body[data-route="teach"] #app{
 
 /* --- landing --- */
 .hero{max-width:60rem;margin:0 auto;padding:var(--sp-6) var(--sp-4) var(--sp-6);text-align:center}
-.logo{display:block;width:clamp(8.75rem,24vw,11.5rem);height:auto;margin:0 auto var(--sp-4);background:none;border:0;border-radius:0;padding:0}
-/* Dark theme: a faint light halo lifts the navy hand off the dark background. */
-[data-theme="dark"] .logo,[data-theme="dark"] .brand-mark{filter:drop-shadow(0 0 .5rem rgba(255,255,255,.35))}
+/* Dark theme: a white plate keeps the navy hand readable. */
+[data-theme="dark"] .brand-mark{background:#fff;border-radius:.6rem;padding:.2rem}
 @media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]) .logo,:root:not([data-theme="light"]) .brand-mark{filter:drop-shadow(0 0 .5rem rgba(255,255,255,.35))}
+  :root:not([data-theme="light"]) .brand-mark{background:#fff;border-radius:.6rem;padding:.2rem}
 }
 .promise{font-family:var(--font-display);font-weight:700;font-size:var(--fs-hero);line-height:1.12;letter-spacing:-.02em;margin:0 0 var(--sp-3)}
 .lead{font-size:1.0625rem;color:var(--text);max-width:42rem;margin:0 auto}
