@@ -7,7 +7,8 @@ export const setStatus = (t, c) => { $('statusText').textContent = t; $('status'
 
 const textChanged = () => document.dispatchEvent(new Event('cb:text'));
 const state = { words: [], lastSign: '' };
-export const presentText = () => ($('built')?.textContent.trim().replace(/^…$/, '') || state.words.join(' ') || state.lastSign);
+// Never the unapproved draft: the hand-off view shows tray words or the last approved sentence.
+export const presentText = () => (state.words.join(' ') || state.lastSign);
 
 // ---------- camera / model stage ----------
 // Maps a getUserMedia / loader error to something a person can act on.
@@ -184,6 +185,24 @@ export function renderWords(words, onRemove) {
   });
   textChanged();
 }
+
+// ---------- approval bar (machine-built sentence waits here until the user approves it) ----------
+export function showApproval(text) {
+  const box = $('built'), ta = $('builtText');
+  box.hidden = false; ta.value = text; ta.readOnly = true; setEditing(false);
+  $('builtLive').textContent = `Sentence ready. Machine guess, check before using. ${text}`;
+  $('approveBtn').focus();
+}
+export function setEditing(on) {
+  const ta = $('builtText'), b = $('editBtn');
+  ta.readOnly = !on; b.setAttribute('aria-pressed', on ? 'true' : 'false'); b.textContent = on ? 'Done' : 'Edit';
+  if (on) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
+}
+export function hideApproval(announce = '') {
+  $('built').hidden = true; $('builtText').value = ''; setEditing(false);
+  $('builtLive').textContent = announce;
+}
+export const setBuilding = on => { $('buildBtn').disabled = on || !state.words.length; if (on) $('builtLive').textContent = 'Making sentence…'; };
 
 export function addMsg(kind, text) {
   $('empty')?.remove();
