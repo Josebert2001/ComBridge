@@ -17,3 +17,17 @@ export async function buildSentence(words, fetchFn = fetch) {
 }
 
 export function speak(t) { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-NG'; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {} }
+
+// Print: fills #printSheet (only visible in @media print) and opens the browser print dialog. `lines`: [{who, text}].
+export function printLines(lines, doc = document, win = window) {
+  const sheet = doc.getElementById('printSheet');
+  if (!sheet || !lines.length) return false;
+  sheet.replaceChildren();
+  const h = doc.createElement('h1'); h.textContent = 'ComBridge';
+  const m = doc.createElement('p'); m.className = 'pmeta'; m.textContent = new Date().toLocaleString();
+  sheet.append(h, m);
+  for (const l of lines) { const p = doc.createElement('p'); p.textContent = (l.who ? l.who + ': ' : '') + l.text; sheet.append(p); }
+  const f = doc.createElement('p'); f.className = 'pfoot'; f.textContent = 'Machine-assisted interpretation. Check before relying on it.'; sheet.append(f);
+  win.print();
+  return true;
+}
