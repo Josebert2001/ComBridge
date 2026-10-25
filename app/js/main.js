@@ -6,7 +6,7 @@ import { startTracking, startCamera, runLoop, createRecorder } from './sign/capt
 import { createSegmenter } from './sign/segmenter.js';
 import { createTaughtStore } from './sign/teach.js';
 import * as ui from './app/ui.js';
-import { buildSentence, speak } from './app/output.js';
+import { buildSentence, speak, printLines } from './app/output.js';
 import { toggleListening, stopListening, voiceSupported } from './app/voice.js';
 import { createSession } from './app/session.js';
 import { addToTray, applyAlt } from './app/tray.js';
@@ -92,6 +92,7 @@ function startSign() {
       await startCamera(video);
       if (!want) { releaseCamera(); return; }
       canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+      if (video.videoWidth && video.videoHeight) $('stage')?.style.setProperty('--ar', (video.videoWidth / video.videoHeight).toFixed(4));
       running = true; ui.setStage('live'); ui.setStatus('Ready', 'ready'); ui.setReady(true);
       stopLoop = runLoop(video, trackers, ({ f, pr, hr, t }) => {
         ui.draw(canvas, pr, hr); ui.setPills(f);
@@ -172,8 +173,18 @@ $('approveBtn').onclick = () => {
   if (!text) { ui.toast('Type a sentence first, or discard'); return; }
   ui.hideApproval('Sentence approved'); ui.addMsg('sign', text);
   if ($('tts').checked) speak(text);
+  if ($('printAuto').checked) printLines([{ who: 'Signer', text }]);
   words = []; refreshWords();
 };
+const transcript = () => [...document.querySelectorAll('#msgs .msg')].map(m => ({ who: m.querySelector('small span')?.textContent || '', text: m.querySelector('p')?.textContent || '' }));
+const syncOut = () => { const has = transcript().length > 0; $('readBtn').disabled = !has; $('printBtn').disabled = !has; };
+new MutationObserver(syncOut).observe($('msgs'), { childList: true });
+$('readBtn').onclick = () => { const t = transcript().filter(l => l.who === 'Signer').pop(); if (t) speak(t.text); };
+$('printBtn').onclick = () => printLines(transcript());
+for (const id of ['tts', 'printAuto']) {
+  try { const v = localStorage.getItem('combridge_out_' + id); if (v !== null) $(id).checked = v === '1'; } catch (e) {}
+  $(id).addEventListener('change', () => { try { localStorage.setItem('combridge_out_' + id, $(id).checked ? '1' : '0'); } catch (e) {} });
+}
 $('editBtn').onclick = () => ui.setEditing($('builtText').readOnly);
 $('builtText').addEventListener('input', e => approval.edit(e.target.value));
 $('discardBtn').onclick = () => { closeDraft('Sentence discarded'); $('buildBtn').focus(); };

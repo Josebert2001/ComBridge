@@ -67,7 +67,8 @@ await t('approval fails closed: empty, whitespace, non-string never approve', as
 });
 await t('main.js: only the Approve handler speaks or adds a signer bubble', () => {
   const m = read('app/js/main.js');
-  assert.equal([...m.replace(/^import[^\n]*\n/gm, '').matchAll(/\bspeak\(/g)].length, 1, 'exactly one speak() call in main.js');
+  assert.equal([...m.replace(/^import[^\n]*\n/gm, '').matchAll(/\bspeak\(/g)].length, 2, 'speak() only in Approve and the explicit Read aloud button');
+  assert.ok(m.slice(m.indexOf("$('readBtn').onclick"), m.indexOf("$('printBtn').onclick")).includes('speak('), 'second speak() is the Read aloud button');
   assert.equal([...m.matchAll(/addMsg\('sign'/g)].length, 1, 'exactly one signer bubble');
   const ap = m.slice(m.indexOf("$('approveBtn').onclick"), m.indexOf("$('editBtn')"));
   assert.ok(ap.includes('speak(') && ap.includes("addMsg('sign'") && ap.includes('approval.approve()'));

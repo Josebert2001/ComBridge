@@ -75,7 +75,7 @@
       </div>
 
       <section class="stagecard card" aria-label="Camera and voice stage">
-        <div class="stage">
+        <div id="stage" class="stage">
           <video id="video" playsinline muted></video>
           <canvas id="overlay" class="overlay"></canvas>
           <div class="hud"><span id="pPose" class="pill off">Body</span><span id="pL" class="pill off">Left hand</span><span id="pR" class="pill off">Right hand</span><span id="pLive" class="pill live" style="display:none">Signing</span></div>
@@ -138,14 +138,22 @@
           </div>
         </div>
         <p id="builtLive" class="sr" aria-live="polite"></p>
+        <div class="outsel" role="group" aria-label="Output when approved">
+          <span class="outlbl">When approved</span>
+          <label class="chk switchrow"><input type="checkbox" id="tts" role="switch" checked><span class="sw" aria-hidden="true"></span>Read aloud</label>
+          <label class="chk switchrow"><input type="checkbox" id="printAuto" role="switch"><span class="sw" aria-hidden="true"></span>Print</label>
+        </div>
       </section>
 
       <section class="card pad convo use grow" aria-label="Conversation">
         <div class="cardhead">
           <h3>Conversation</h3>
-          <label class="chk switchrow"><input type="checkbox" id="tts" role="switch" checked><span class="sw" aria-hidden="true"></span>Read aloud</label>
         </div>
         <div id="msgs" role="log" aria-live="polite" aria-label="Conversation messages"><div class="empty" id="empty"><svg class="ic big" aria-hidden="true"><use href="#i-chat"/></svg><p>Signs and speech will appear here as a conversation.</p></div></div>
+        <div class="outbtns" role="group" aria-label="Output the conversation">
+          <button id="readBtn" class="btn ghost" type="button" disabled>Read aloud</button>
+          <button id="printBtn" class="btn ghost" type="button" disabled>Print</button>
+        </div>
         <button id="showBtn" class="btn ghost wide" type="button"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>Show to the other person</button>
       </section>
 
@@ -246,6 +254,7 @@
     </div>
   </section>
 </main>
+<div id="printSheet" aria-hidden="true"></div>
 
 <footer>
   <nav aria-label="Footer">
