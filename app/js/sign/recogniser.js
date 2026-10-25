@@ -1,5 +1,6 @@
 // TRACK A. Pure recognition logic (no DOM, no globals) so tests import the real code.
 import { L, FRAME_LEN, POINTS, TEACH_SIM, CORE } from '../core/constants.js';
+import { usableClip } from './quality.js';
 
 export function resample(frames, n) {
   const o = new Float32Array(n * FRAME_LEN);
@@ -37,6 +38,7 @@ export async function loadModel(ort, metaUrl = META_URL, modelUrl = MODEL_URL) {
   ort.env.wasm.wasmPaths = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/';
   const sess = await ort.InferenceSession.create(modelUrl, { executionProviders: ['wasm'] });
   const infer = async frames => {
+    if (!usableClip(frames)) throw new Error('Invalid clip: malformed data or insufficient valid hand frames.');
     const x = new ort.Tensor('float32', resample(frames, L), [1, L, POINTS, 2]);
     const out = await sess.run({ landmarks: x });
     return { probs: out.probs.data, emb: out.embedding.data };

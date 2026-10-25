@@ -1,7 +1,8 @@
 // TRACK A. Continuous-mode segmenter: a pure state machine. push(frame, t) returns a clip (Float32Array[]) or null.
 import { MIN_CLIP_FRAMES } from '../core/constants.js';
+import { handCount, usableClip, validFrame } from './quality.js';
 
-export const hasHand = f => f && (f[66] + f[67] + f[108] + f[109]) !== 0;
+export const hasHand = f => handCount(f) > 0;
 
 export function createSegmenter() {
   const seg = { on: false, frames: [], idle: 0, pre: [], cool: 0, start: 0, gap: 0 };
@@ -9,6 +10,7 @@ export function createSegmenter() {
     get on() { return seg.on; },
     reset() { seg.on = false; seg.pre = []; seg.idle = 0; seg.frames = []; seg.gap = 0; },
     push(f, t) {
+      if (!validFrame(f)) f = null;
       if (t < seg.cool) return null;
       if (!seg.on) {
         seg.pre.push(f); if (seg.pre.length > 6) seg.pre.shift();
@@ -22,7 +24,7 @@ export function createSegmenter() {
       if (seg.gap >= 8 || len > 3000) {
         seg.on = false; seg.pre = []; seg.idle = 0; seg.cool = t + 400;
         const fr = seg.gap >= 8 ? seg.frames.slice(0, seg.frames.length - seg.gap) : seg.frames;
-        if (len >= 450 && fr.length >= MIN_CLIP_FRAMES) return fr;
+        if (len >= 450 && fr.length >= MIN_CLIP_FRAMES && usableClip(fr)) return fr;
       }
       return null;
     }

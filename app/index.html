@@ -2,75 +2,301 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ComBridge</title>
-<meta name="description" content="ComBridge: Nigerian Sign Language to text and speech, in the browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0d1117">
+<title>ComBridge — Bridging Communication Gaps</title>
+<meta name="description" content="ComBridge: Nigerian Sign Language to text and speech, and speech to text, in the browser. Your camera never leaves your device.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css">
+<script>try{var t=localStorage.getItem("combridge_theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
-<header>
-  <div><div class="brand">Com<span>Bridge</span></div><div class="tag">Nigerian Sign Language ⇄ text &amp; speech</div></div>
-  <div class="tabs"><button id="tabUse" class="on">Use</button><button id="tabTeach">Teach</button></div>
-  <div id="status"><i></i><span id="statusText">Loading…</span></div>
+<a class="skip" href="#main">Skip to content</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></symbol>
+    <symbol id="i-both" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></symbol>
+    <symbol id="i-camoff" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M21 21H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3m3-3h6l2 3h4a2 2 0 0 1 2 2v9.34m-7.72-2.06a4 4 0 1 1-5.56-5.56"/></symbol>
+    <symbol id="i-retry" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+    <symbol id="i-wifi-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="1" y1="1" x2="23" y2="23"/><path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"/><path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"/><path d="M10.71 5.05A16 16 0 0 1 22.58 9"/><path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="11" width="11" height="10" rx="4"/><rect x="6" y="4" width="2.2" height="10" rx="1.1"/><rect x="9.2" y="2.5" width="2.2" height="11" rx="1.1"/><rect x="12.4" y="3.2" width="2.2" height="10.5" rx="1.1"/><rect x="15.6" y="5.5" width="2.2" height="9" rx="1.1"/><path d="M6.6 15 3.9 12.1a1.5 1.5 0 0 1 2.2-2l1.6 1.8z"/></symbol>
+  </defs>
+</svg>
+<header class="top">
+  <div class="brandwrap"><div class="brand"><img class="brand-mark" src="assets/logo-mark.png" alt="" width="41" height="36">Com<span>Bridge</span></div><p class="tag">Nigerian Sign Language ⇄ text &amp; speech</p></div>
+  <nav id="mainNav" aria-label="Main">
+    <button id="tabUse" class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg><span>Translate</span></button>
+    <button id="tabTeach" class="tab" type="button"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><span>Teach</span></button>
+    <a class="tab" href="#/about"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>About</span></a>
+    <a class="tab" href="#/settings"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg><span>Settings</span></a>
+  </nav>
+  <div id="status" role="status"><i aria-hidden="true"></i><span id="statusText">Choose a path to begin</span></div>
 </header>
-<main id="app">
-  <section class="card">
-    <div class="stage">
-      <video id="video" playsinline muted></video>
-      <canvas id="overlay" class="overlay"></canvas>
-      <div class="hud"><span id="pPose" class="pill off">Body</span><span id="pL" class="pill off">Left hand</span><span id="pR" class="pill off">Right hand</span><span id="pLive" class="pill" style="display:none">● signing</span></div>
-      <div id="count"></div><div id="rec"></div>
-    </div>
-    <div class="controls use">
-      <button id="signBtn" class="primary" disabled>✋ Sign</button>
-      <label class="chk"><input type="checkbox" id="auto"> Continuous</label>
-      <select id="vocab" title="Which words to recognise"><option value="core">Health words (20)</option><option value="all">All NSL words (212)</option><option value="taught">Only taught words</option></select>
-      <select id="dur" title="Recording length"><option value="1500">1.5 s</option><option value="2000" selected>2 s</option><option value="2500">2.5 s</option></select>
-      <button id="micBtn" class="ghost">🎤 Speak</button>
-      <label class="chk"><input type="checkbox" id="tts" checked> Read aloud</label>
-    </div>
-    <div class="controls teach">
-      <input type="text" id="teachWord" list="wordlist" placeholder="Word to teach, e.g. water" style="min-width:200px">
-      <datalist id="wordlist"></datalist>
-      <button id="teachBtn" class="primary" disabled>⏺ Record 5 examples</button>
-      <span class="hint" id="teachInfo"></span>
-    </div>
-    <div class="tips use">Stand an arm's length back with head, shoulders and both hands in view. <b>Sign</b> records one word after a countdown. <b>Continuous</b> watches all the time: raise your hands to sign, lower them between words.</div>
-    <div class="tips teach">Teach the app how <i>you</i> sign. Type a word, press record, and sign it 5 times (a countdown runs before each one). Signs you teach are recognised first and work much better than the built-in model. More people teaching the same word makes it more reliable.</div>
-  </section>
-  <section class="right">
-    <div class="card pad use">
-      <h3>Recognised sign</h3>
-      <div id="word">—</div>
-      <div id="conf">Press Sign to start</div>
-      <div class="alts" id="alts"></div>
-    </div>
-    <div class="card pad use">
-      <h3>Sentence</h3>
-      <div id="sentence"><span class="hint">Recognised words collect here. Click a word to remove it.</span></div>
-      <div class="row"><button id="buildBtn" class="ghost">✨ Make sentence</button><button id="clearBtn" class="ghost">Clear</button></div>
-      <div id="built"></div>
-    </div>
-    <div class="card pad use" style="flex:1">
-      <h3>Conversation</h3>
-      <div id="msgs"><div class="empty" id="empty">Signs and speech will appear here.</div></div>
-    </div>
-    <div class="card pad teach" style="flex-direction:column">
-      <h3>Taught signs</h3>
-      <div class="chips" id="taught"></div>
-      <div class="row" style="margin-top:12px">
-        <button id="exportBtn" class="ghost">⬇ Export</button>
-        <label class="ghost" style="padding:11px 16px;border-radius:10px;cursor:pointer;font-weight:600">⬆ Import<input type="file" id="importFile" accept=".json" hidden></label>
-        <button id="wipeBtn" class="ghost">Delete all</button>
+<div id="offline" class="offline" role="status" hidden><svg class="ic" aria-hidden="true"><use href="#i-wifi-off"/></svg><span>You are offline. Voice needs a connection; sentences use the built-in phrasebook.</span></div>
+<main id="main">
+  <section class="view" id="view-landing">
+    <div class="hero">
+      <h1 class="promise">Bridging Communication Gaps</h1>
+      <p class="lead">ComBridge turns Nigerian Sign Language into text and speech, and speech into text — in one browser app that keeps your camera and voice on your device.</p>
+      <p class="cta"><a class="btn primary" href="#/use">Start</a></p>
+      <div class="notice">
+        <b aria-hidden="true"></b>
+        <p><strong>Before you start:</strong> nothing is requested yet. The camera and microphone are only turned on after you press Start and your browser asks permission. Video frames never leave your device; only anonymous hand-and-body points are processed on it. <a href="#/about">How it works</a></p>
       </div>
-      <div class="hint" style="margin-top:8px">Export to share your team's examples; Import adds them on another device.</div>
+      <ul class="trust">
+        <li><b>Private</b> Your video never leaves your device. Only hand-and-body points are processed, on the device itself.</li>
+        <li><b>Free, no account</b> Nothing to sign up for. Signs you teach stay yours unless you choose to export them.</li>
+        <li><b>Installable</b> Works as an installed app from the browser menu, so your tools survive a bad connection.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="view" id="app" aria-label="Translate" data-mode="sign" data-stage="off" data-phase="idle" data-listening="no">
+    <div class="main">
+      <div class="modebar use">
+        <div class="seg" id="modeGroup" role="radiogroup" aria-label="Input mode">
+          <label class="seg-opt"><input type="radio" name="mode" value="sign" checked><span><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg>Sign</span></label>
+          <label class="seg-opt"><input type="radio" name="mode" value="voice"><span><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg>Voice</span></label>
+          <label class="seg-opt"><input type="radio" name="mode" value="both"><span><svg class="ic" aria-hidden="true"><use href="#i-both"/></svg>Both</span></label>
+        </div>
+        <p id="modeNote" class="modenote" role="status">Camera only. The microphone stays off.</p>
+      </div>
+
+      <section class="stagecard card" aria-label="Camera and voice stage">
+        <div id="stage" class="stage">
+          <video id="video" playsinline muted></video>
+          <canvas id="overlay" class="overlay"></canvas>
+          <div class="hud"><span id="pPose" class="pill off">Body</span><span id="pL" class="pill off">Left hand</span><span id="pR" class="pill off">Right hand</span><span id="pLive" class="pill live" style="display:none">Signing</span></div>
+          <div id="phase" class="phase" role="status" hidden></div>
+          <div id="count" aria-hidden="true"></div>
+          <div class="voiceviz" aria-hidden="true"><span class="ripple"></span><span class="ripple r2"></span><span class="micdisc"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></span></div>
+          <div id="captions" class="captions" data-kind=""><p id="interim" aria-live="polite"></p></div>
+          <div id="stageState" class="stagestate" data-state="off">
+            <svg class="ic big" aria-hidden="true"><use href="#i-camoff"/></svg>
+            <p id="stageMsg">Camera is off</p>
+            <progress id="loadBar" max="3" value="0" hidden aria-label="Loading progress"></progress>
+            <div class="skel" aria-hidden="true"><i></i><i></i><i></i></div>
+            <button id="retryBtn" class="btn primary" type="button" hidden><svg class="ic" aria-hidden="true"><use href="#i-retry"/></svg>Retry</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="dock">
+        <div class="actionbar use" role="group" aria-label="Controls">
+          <button id="micBtn" class="act act-mic" type="button" aria-pressed="false"><span class="disc"><svg class="ic" aria-hidden="true"><use href="#i-mic"/></svg></span><span class="lbl" id="micLbl">Speak</span></button>
+          <button id="signBtn" class="act act-sign" type="button" disabled><span class="disc"><svg class="ring" viewBox="0 0 76 76" aria-hidden="true"><circle class="rtrack" cx="38" cy="38" r="34"/><circle id="rec" cx="38" cy="38" r="34"/></svg><svg class="ic" aria-hidden="true"><use href="#i-hand"/></svg></span><span class="lbl">Sign</span></button>
+          <label class="act act-auto"><input type="checkbox" id="auto" role="switch"><span class="sw" aria-hidden="true"></span><span class="lbl">Continuous</span></label>
+          <button id="moreBtn" class="act act-more" type="button" aria-haspopup="dialog" aria-controls="sheet"><span class="disc"><svg class="ic" aria-hidden="true"><use href="#i-sliders"/></svg></span><span class="lbl">Options</span></button>
+        </div>
+        <div class="teachbar teach">
+          <div class="teachrow">
+            <input type="text" id="teachWord" list="wordlist" placeholder="Word to teach, e.g. water" aria-label="Word to teach" autocomplete="off">
+            <datalist id="wordlist"></datalist>
+            <button id="teachBtn" class="btn primary" type="button" disabled>Record 5 examples</button>
+          </div>
+          <div class="teachrow"><ol class="dots" id="teachDots" aria-label="Examples recorded"></ol><span class="hint" id="teachInfo" role="status"></span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side">
+      <section class="card pad resultcard use" id="resultCard" data-state="idle" aria-label="Recognised sign">
+        <div class="cardhead"><h3>Recognised sign</h3><span class="tag-state" id="resultTag">Waiting</span></div>
+        <div class="live" aria-live="polite" aria-atomic="true">
+          <div id="word">—</div>
+          <div id="conf">Press Sign and show one word.</div>
+        </div>
+        <div id="meter" class="meter" role="meter" aria-label="Confidence" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+        <p class="altslabel" id="altsLabel" hidden>Did you mean</p>
+        <div class="alts" id="alts"></div>
+      </section>
+
+      <section class="card pad trayc use" aria-label="Sentence">
+        <div class="cardhead"><h3>Sentence</h3></div>
+        <div id="sentence"><span class="hint">Recognised words collect here. Tap a word to remove it.</span></div>
+        <div class="row"><button id="buildBtn" class="btn primary slim" type="button" disabled>Make sentence</button><button id="clearBtn" class="btn ghost" type="button" disabled>Clear</button></div>
+        <div id="built" class="approve" role="group" aria-label="Approve sentence" hidden>
+          <p class="approve-tag"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>Machine guess, check before using</p>
+          <label class="sr" for="builtText">Sentence to approve</label>
+          <textarea id="builtText" class="approve-text" rows="2" readonly></textarea>
+          <div class="row approve-btns">
+            <button id="approveBtn" class="btn primary slim" type="button">Approve</button>
+            <button id="editBtn" class="btn ghost" type="button" aria-pressed="false">Edit</button>
+            <button id="discardBtn" class="btn ghost" type="button">Discard</button>
+          </div>
+        </div>
+        <p id="builtLive" class="sr" aria-live="polite"></p>
+        <div class="outsel" role="group" aria-label="Output when approved">
+          <span class="outlbl">When approved</span>
+          <label class="chk switchrow"><input type="checkbox" id="tts" role="switch" checked><span class="sw" aria-hidden="true"></span>Read aloud</label>
+          <label class="chk switchrow"><input type="checkbox" id="printAuto" role="switch"><span class="sw" aria-hidden="true"></span>Print</label>
+        </div>
+      </section>
+
+      <section class="card pad convo use grow" aria-label="Conversation">
+        <div class="cardhead">
+          <h3>Conversation</h3>
+        </div>
+        <div id="msgs" role="log" aria-live="polite" aria-label="Conversation messages"><div class="empty" id="empty"><svg class="ic big" aria-hidden="true"><use href="#i-chat"/></svg><p>Signs and speech will appear here as a conversation.</p></div></div>
+        <div class="outbtns" role="group" aria-label="Output the conversation">
+          <button id="readBtn" class="btn ghost" type="button" disabled>Read aloud</button>
+          <button id="printBtn" class="btn ghost" type="button" disabled>Print</button>
+        </div>
+        <button id="showBtn" class="btn ghost wide" type="button"><svg class="ic" aria-hidden="true"><use href="#i-expand"/></svg>Show to the other person</button>
+      </section>
+
+      <section class="card pad teach teachguide" aria-label="Teach a sign">
+        <h3>Teach a sign</h3>
+        <p class="hint2">Teach the app how <i>you</i> sign. Type a word, press record, and sign it 5 times (a countdown runs before each one). Signs you teach are recognised first and work much better than the built-in model. More people teaching the same word makes it more reliable.</p>
+        <p class="hint2"><a href="#/contribute">Why teaching matters and what gets recorded</a></p>
+      </section>
+      <section class="card pad teach" aria-label="Taught signs">
+        <h3>Taught signs</h3>
+        <div class="chips" id="taught"></div>
+        <div class="row trow">
+          <button id="exportBtn" class="btn ghost" type="button">Export</button>
+          <label class="btn ghost btn-file">Import<input type="file" id="importFile" accept=".json"></label>
+          <button id="wipeBtn" class="btn ghost" type="button">Delete all</button>
+        </div>
+        <p class="hint" style="margin-top:.5rem">Export to share your team's examples; Import adds them on another device.</p>
+      </section>
+    </div>
+  </section>
+
+  <section class="view" id="view-contribute">
+    <div class="doc">
+      <h2>Teach &amp; Contribute</h2>
+      <div class="card pad">
+        <h3>Why it matters</h3>
+        <p>The model knows 212 NSL words, but almost all of them from a single recording each, and accuracy with real Nigerian signers has never been measured. A multi-signer NSL dataset is the way to fix that — and it starts with people like you teaching and recording signs.</p>
+      </div>
+      <div class="card pad">
+        <h3>What gets recorded</h3>
+        <ul>
+          <li>Hand-and-body points only — never video, never audio.</li>
+          <li>Kept in this browser and in files you export yourself; nothing is uploaded.</li>
+          <li>Deleted whenever you want: click a taught sign, or use Delete all.</li>
+        </ul>
+        <p class="hint">By teaching, you consent to those points being used to improve recognition — on your devices and, if you share an export file, on your team's devices.</p>
+        <p><a class="btn primary" href="#/teach">Teach signs now</a></p>
+        <p class="hint">A guided contribution mode for a shared dataset (consent form, signer ID, 20 words × 5 takes) is planned for the next release.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-about">
+    <div class="doc">
+      <h2>About</h2>
+      <div class="card pad">
+        <h3>The model, honestly</h3>
+        <dl class="stats">
+          <div><dt>Model version</dt><dd id="aboutVersion">—</dd></div>
+          <div><dt>Number of signs</dt><dd id="aboutSigns">—</dd></div>
+          <div><dt>Accuracy, unseen ASL signers</dt><dd id="aboutAcc">—</dd></div>
+          <div><dt>Accuracy, Nigerian signers</dt><dd>Not measured yet — no multi-signer NSL data exists</dd></div>
+        </dl>
+        <p>Pre-trained on Google ISLR (ASL, 21 signers) and fine-tuned on NSL-212. Of the 20 health words, <i>yes, no, thank you, water</i> and <i>sick</i> draw on several signers each; the other 15 lean on single recordings. For anything critical, use Teach mode — signs you teach are checked first and work the most reliably.</p>
+      </div>
+      <div class="card pad">
+        <h3>Privacy</h3>
+        <ul>
+          <li>Video and audio never leave your device; recognition and teaching run in the browser.</li>
+          <li>The only things sent to a server are the words you ask to turn into a sentence (a phrasebook on your device covers every case the service misses), and your speech audio while live recognition is on — that part is handled by your browser's own service.</li>
+          <li>Nothing is printed or shared yet by this version; print, PDF and share arrive together with a read-before-approving step.</li>
+        </ul>
+      </div>
+      <div class="card pad">
+        <h3>Licences &amp; credits</h3>
+        <ul>
+          <li>Training data: Google ISLR (CC BY 4.0), NSL-212 (CC0).</li>
+          <li>MediaPipe (Apache 2.0) for body and hand tracking; onnxruntime-web (MIT) to run the model.</li>
+          <li>Fonts: Space Grotesk and Inter (SIL Open Font Licence).</li>
+          <li>Sentence service: optional server function; without it the offline phrasebook is used.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-settings">
+    <div class="doc">
+      <h2>Settings</h2>
+      <div class="card pad">
+        <fieldset>
+          <legend>Theme</legend>
+          <div class="opt" id="themeGroup" role="radiogroup" aria-label="Theme">
+            <label class="chk"><input type="radio" name="theme" value="system"> System</label>
+            <label class="chk"><input type="radio" name="theme" value="light"> Light</label>
+            <label class="chk"><input type="radio" name="theme" value="dark"> Dark</label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Text size</legend>
+          <div class="opt" id="sizeGroup" role="radiogroup" aria-label="Text size">
+            <label class="chk"><input type="radio" name="tsize" value="m"> Default</label>
+            <label class="chk"><input type="radio" name="tsize" value="l"> Large</label>
+            <label class="chk"><input type="radio" name="tsize" value="x"> Extra large</label>
+          </div>
+        </fieldset>
+        <p class="hint">Voice, speech rate, confidence threshold and vocabulary defaults arrive in a later update.</p>
+      </div>
     </div>
   </section>
 </main>
+<div id="printSheet" aria-hidden="true"></div>
 
-<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js"></script>
-<script type="module" src="js/main.js"></script>
+<footer>
+  <nav aria-label="Footer">
+    <a href="#/teach">Teach</a><a href="#/contribute">Contribute</a><a href="#/settings">Settings</a><a href="#/about">About &amp; privacy</a>
+  </nav>
+  <p>ComBridge · Nigerian Sign Language ⇄ text &amp; speech · Your camera and your signs stay on this device.</p>
+</footer>
+
+
+<div class="layer sheetlayer" id="sheet" hidden>
+  <div class="scrim" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="grab" aria-hidden="true"></div>
+    <div class="panelhead"><h2 id="sheetTitle">Options</h2><button class="iconbtn" type="button" data-close data-autofocus aria-label="Close options"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <label class="field"><span>Words to recognise</span>
+      <select id="vocab"><option value="core">Health words (20)</option><option value="all">All NSL words (212)</option><option value="taught">Only taught words</option></select>
+    </label>
+    <label class="field"><span>Recording length</span>
+      <select id="dur"><option value="1500">1.5 seconds</option><option value="2000" selected>2 seconds</option><option value="2500">2.5 seconds</option></select>
+    </label>
+    <p class="hint2">Theme, text size and more are in <a href="#/settings">Settings</a>. Voice uses your browser's speech recognition, which may send audio to the browser vendor's speech service.</p>
+    <button class="btn primary wide" type="button" data-close>Done</button>
+  </div>
+</div>
+
+<div class="layer presentlayer" id="present" hidden>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="presentTitle">
+    <div class="presenthead">
+      <h2 id="presentTitle">Showing to the other person</h2>
+      <div class="sizectl" role="group" aria-label="Text size">
+        <button id="sizeDown" class="iconbtn" type="button" aria-label="Smaller text">A&minus;</button>
+        <button id="sizeUp" class="iconbtn" type="button" aria-label="Larger text">A+</button>
+      </div>
+      <button class="iconbtn close" type="button" data-close data-autofocus aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <p id="presentText" aria-live="polite">Nothing to show yet.</p>
+    <p class="presentnote">Automatic translation of signs. It can be wrong, so please confirm.</p>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/app/boot.js"></script>
 </body>
 </html>
